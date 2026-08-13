@@ -93,6 +93,26 @@ const InstructorProgramManage = () => {
     else { toast({ title: "Material deleted" }); fetchAll(); }
   };
 
+  const handleSaveStudentName = async () => {
+    if (!editingStudent) return;
+    const name = editingStudent.name.trim();
+    if (!name) {
+      toast({ title: "Name is required", variant: "destructive" });
+      return;
+    }
+    setSavingStudent(true);
+    const { error } = await supabase.from("profiles").update({ full_name: name }).eq("id", editingStudent.userId);
+    setSavingStudent(false);
+    if (error) {
+      toast({ title: "Failed to update name", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Student name updated" });
+    setEditingStudent(null);
+    fetchAll();
+  };
+
+
   if (authLoading || loading) {
     return (
       <DashboardLayout user={user} userRole={userRole} profile={profile}>
