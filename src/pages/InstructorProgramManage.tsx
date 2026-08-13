@@ -49,6 +49,9 @@ const InstructorProgramManage = () => {
   const [editingModule, setEditingModule] = useState<any>(null);
   const [previewMaterial, setPreviewMaterial] = useState<any>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<{ userId: string; name: string } | null>(null);
+  const [savingStudent, setSavingStudent] = useState(false);
+
 
   useEffect(() => {
     if (programId && user) fetchAll();
