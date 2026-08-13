@@ -414,6 +414,32 @@ const InstructorProgramManage = () => {
         </Tabs>
       </div>
 
+      {/* Edit Student Name Dialog */}
+      <Dialog open={!!editingStudent} onOpenChange={(o) => { if (!o) setEditingStudent(null); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Student Name</DialogTitle>
+            <DialogDescription>Update the student's full name as it appears across the platform.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="student-name">Full Name</Label>
+            <Input
+              id="student-name"
+              value={editingStudent?.name ?? ""}
+              maxLength={100}
+              onChange={(e) => setEditingStudent((prev) => prev ? { ...prev, name: e.target.value } : prev)}
+              placeholder="e.g. Jane Doe"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setEditingStudent(null)} disabled={savingStudent}>Cancel</Button>
+            <Button onClick={handleSaveStudentName} disabled={savingStudent}>
+              {savingStudent && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Add Module Dialog */}
       <AddModuleDialog
         open={showModuleDialog || !!editingModule}
