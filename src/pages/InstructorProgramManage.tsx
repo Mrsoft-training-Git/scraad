@@ -370,16 +370,28 @@ const InstructorProgramManage = () => {
               <div className="space-y-2">
                 {enrollments.map((enr: any) => (
                   <Card key={enr.id} className="border-border/60">
-                    <CardContent className="p-3 flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">{enr.profiles?.full_name || "Unnamed student"}</p>
+                    <CardContent className="p-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <p className="font-medium truncate">{enr.profiles?.full_name || "Unnamed student"}</p>
+                        {userRole === "admin" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-muted-foreground hover:text-foreground flex-shrink-0"
+                            aria-label="Edit student name"
+                            onClick={() => setEditingStudent({ userId: enr.user_id, name: enr.profiles?.full_name || "" })}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 flex-shrink-0">
                         <Badge variant={enr.payment_status === "paid" ? "default" : "outline"} className="text-xs capitalize">{enr.payment_status}</Badge>
                         <Badge variant="secondary" className="text-xs capitalize">{enr.status}</Badge>
                       </div>
                     </CardContent>
+
                   </Card>
                 ))}
               </div>
