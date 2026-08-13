@@ -49,6 +49,9 @@ const InstructorProgramManage = () => {
   const [editingModule, setEditingModule] = useState<any>(null);
   const [previewMaterial, setPreviewMaterial] = useState<any>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<{ userId: string; name: string } | null>(null);
+  const [savingStudent, setSavingStudent] = useState(false);
+
 
   useEffect(() => {
     if (programId && user) fetchAll();
@@ -92,6 +95,26 @@ const InstructorProgramManage = () => {
     if (error) toast({ title: "Failed to delete", variant: "destructive" });
     else { toast({ title: "Material deleted" }); fetchAll(); }
   };
+
+  const handleSaveStudentName = async () => {
+    if (!editingStudent) return;
+    const name = editingStudent.name.trim();
+    if (!name) {
+      toast({ title: "Name is required", variant: "destructive" });
+      return;
+    }
+    setSavingStudent(true);
+    const { error } = await supabase.from("profiles").update({ full_name: name }).eq("id", editingStudent.userId);
+    setSavingStudent(false);
+    if (error) {
+      toast({ title: "Failed to update name", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Student name updated" });
+    setEditingStudent(null);
+    fetchAll();
+  };
+
 
   if (authLoading || loading) {
     return (
@@ -347,16 +370,28 @@ const InstructorProgramManage = () => {
               <div className="space-y-2">
                 {enrollments.map((enr: any) => (
                   <Card key={enr.id} className="border-border/60">
-                    <CardContent className="p-3 flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">{enr.profiles?.full_name || "Unnamed student"}</p>
+                    <CardContent className="p-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <p className="font-medium truncate">{enr.profiles?.full_name || "Unnamed student"}</p>
+                        {userRole === "admin" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-muted-foreground hover:text-foreground flex-shrink-0"
+                            aria-label="Edit student name"
+                            onClick={() => setEditingStudent({ userId: enr.user_id, name: enr.profiles?.full_name || "" })}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 flex-shrink-0">
                         <Badge variant={enr.payment_status === "paid" ? "default" : "outline"} className="text-xs capitalize">{enr.payment_status}</Badge>
                         <Badge variant="secondary" className="text-xs capitalize">{enr.status}</Badge>
                       </div>
                     </CardContent>
+
                   </Card>
                 ))}
               </div>
@@ -378,6 +413,32 @@ const InstructorProgramManage = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Edit Student Name Dialog */}
+      <Dialog open={!!editingStudent} onOpenChange={(o) => { if (!o) setEditingStudent(null); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Student Name</DialogTitle>
+            <DialogDescription>Update the student's full name as it appears across the platform.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="student-name">Full Name</Label>
+            <Input
+              id="student-name"
+              value={editingStudent?.name ?? ""}
+              maxLength={100}
+              onChange={(e) => setEditingStudent((prev) => prev ? { ...prev, name: e.target.value } : prev)}
+              placeholder="e.g. Jane Doe"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setEditingStudent(null)} disabled={savingStudent}>Cancel</Button>
+            <Button onClick={handleSaveStudentName} disabled={savingStudent}>
+              {savingStudent && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Add Module Dialog */}
       <AddModuleDialog
